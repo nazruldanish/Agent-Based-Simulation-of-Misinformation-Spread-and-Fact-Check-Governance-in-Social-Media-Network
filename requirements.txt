@@ -1,0 +1,9 @@
+# Python 3.12 or newer is required (Mesa 3.5 needs it)
+mesa==3.5.4
+networkx>=3.2
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+matplotlib>=3.8
+solara>=1.40
+altair>=5.0

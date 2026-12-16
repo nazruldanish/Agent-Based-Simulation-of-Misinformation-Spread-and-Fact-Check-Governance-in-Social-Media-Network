@@ -54,7 +54,8 @@ STATE_NAMES = {"U": "Unaware", "E": "Exposed", "B": "Believer", "R": "Inactive b
                "S": "Sceptic"}
 POLICY_NAMES = {"G0": "G0 · No action", "G1": "G1 · Fact-check + label",
                 "G2": "G2 · Bot removal", "G3": "G3 · Forwarding limit",
-                "G4": "G4 · Prebunking", "G12": "G1 + G2 combined"}
+                "G4": "G4 · Prebunking", "G12": "G1 + G2 combined",
+                "G14": "G1 + G4 combined"}
 
 # Light/dark button: two states only (no "auto"); unset counts as light.
 _ThemeToggle = solara.lab.ThemeToggle

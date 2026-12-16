@@ -7,7 +7,7 @@ agents.py   : User, Bot, FactChecker agents (sense-think-act rules)
 network.py  : community-structured scale-free network (environment)
 
 Policies : G0 none, G1 fact-check + label, G2 bot removal,
-           G3 forwarding limit, G4 prebunking, G12 = G1 + G2
+           G3 forwarding limit, G4 prebunking, G12 = G1 + G2, G14 = G1 + G4
 One tick = one hour. A run lasts at most 168 ticks (one week).
 """
 import math
@@ -20,7 +20,8 @@ from mesa.discrete_space import Network
 from agents import User, Bot, FactChecker
 from network import build_network
 
-POLICIES = ("G0", "G1", "G2", "G3", "G4", "G12")
+POLICIES = ("G0", "G1", "G2", "G3", "G4", "G12", "G14")
+COMBINED = {"G12": ("G1", "G2"), "G14": ("G1", "G4")}   # combined policies
 
 
 # --------------------------------------------------------------------------- model
@@ -166,7 +167,7 @@ class MisinfoModel(mesa.Model):
             self.running = True
 
     def uses(self, code):
-        return self.policy == code or (self.policy == "G12" and code in ("G1", "G2"))
+        return self.policy == code or code in COMBINED.get(self.policy, ())
 
     def novelty(self):
         return math.exp(-self.steps / self.tau)

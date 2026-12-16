@@ -29,7 +29,7 @@ plt.rcParams.update({
     "lines.linewidth": 2.0,
 })
 POLICY_NAMES = {"G0": "G0 None", "G1": "G1 Fact-check", "G2": "G2 Bot removal",
-                "G3": "G3 Forward limit", "G4": "G4 Prebunk", "G12": "G1+G2"}
+                "G3": "G3 Forward limit", "G4": "G4 Prebunk", "G12": "G1+G2", "G14": "G1+G4"}
 
 
 def ci(x):
@@ -214,8 +214,17 @@ for p in order[1:]:
                 "cliffs_delta": float((np.sign(a[:, None] - b[None, :])).mean())}
 groups_t = [E[E.policy == p]["true_reach"].values for p in order]
 Ht, pt = stats.kruskal(*groups_t)
+# true news: each policy against G0 (Mann-Whitney, Bonferroni x5, Cliff's delta)
+pairs_t = {}
+a = E[E.policy == "G0"]["true_reach"].values
+for p in order[1:]:
+    b = E[E.policy == p]["true_reach"].values
+    U, pv = stats.mannwhitneyu(a, b, alternative="two-sided")
+    pairs_t[p] = {"U": float(U), "p_bonf": float(min(1, pv * 5)),
+                  "cliffs_delta": float((np.sign(a[:, None] - b[None, :])).mean())}
 out["E_stats"] = {"kruskal_H": float(H), "kruskal_p": float(pval), "pairs_vs_G0": pairs,
-                  "kruskal_true_H": float(Ht), "kruskal_true_p": float(pt)}
+                  "kruskal_true_H": float(Ht), "kruskal_true_p": float(pt),
+                  "true_pairs_vs_G0": pairs_t}
 
 fig, axes = plt.subplots(1, 2, figsize=(7.6, 3.7), sharey=True)
 for ax, metric, title in [(axes[0], "ever_believed", "Ever believed the false post"),
@@ -278,6 +287,32 @@ ax.set_ylim(bottom=0)
 ax.set_ylim(0, 1.0)
 ax.legend(loc="center left", bbox_to_anchor=(0.01, 0.6), fontsize=8, ncol=2)
 save(fig, "fig_F_echo.png")
+
+# ------------------------------------------------------------------ Experiment G
+# fact-checking plus prebunking (G14) against each policy alone
+G = pd.read_csv(os.path.join(DATA, "exp_G.csv"))
+sG = summarise(G, ["policy"], METRICS)
+sG["policy"] = pd.Categorical(sG.policy, ["G0", "G1", "G4", "G14"])
+sG = sG.sort_values("policy")
+sG.to_csv(os.path.join(DATA, "summary_G.csv"), index=False)
+out["G"] = sG.assign(policy=sG.policy.astype(str)).round(4).to_dict("records")
+g_tests = {}
+for metric in ["ever_believed", "final_misinformed", "true_reach"]:
+    a = G[G.policy == "G14"][metric].values
+    for p in ["G1", "G4"]:
+        b = G[G.policy == p][metric].values
+        U, pv = stats.mannwhitneyu(a, b, alternative="two-sided")
+        g_tests[f"{metric}: G14 vs {p}"] = {
+            "U": float(U), "p_bonf": float(min(1, pv * 6)),
+            "cliffs_delta": float((np.sign(a[:, None] - b[None, :])).mean())}
+out["G_stats"] = g_tests
+
+# ------------------------------------------------------------------ Experiment H
+# sensitivity to the novelty time constant tau
+Hs = pd.read_csv(os.path.join(DATA, "exp_H.csv"))
+sH = summarise(Hs, ["tau", "policy"], METRICS)
+sH.to_csv(os.path.join(DATA, "summary_H.csv"), index=False)
+out["H"] = sH.round(4).to_dict("records")
 
 with open(os.path.join(DATA, "summary.json"), "w") as f:
     json.dump(out, f, indent=1, default=float)

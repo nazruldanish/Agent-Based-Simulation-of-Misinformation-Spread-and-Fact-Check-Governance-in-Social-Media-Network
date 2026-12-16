@@ -43,6 +43,10 @@ EXPERIMENTS = {
     # F: echo chambers and corrections - network structure x (G0 vs G1)
     "F": dict(grid={"cross_links": [0.02, 0.1, 0.3, 0.5], "policy": ["G0", "G1"]},
               fixed={}),
+    # G: does fact-checking plus prebunking (G14) beat each policy alone?
+    "G": dict(grid={"policy": ["G0", "G1", "G4", "G14"]}, fixed={}, runs=100),
+    # H: sensitivity to the novelty time constant tau (hours), without and with G1
+    "H": dict(grid={"tau": [12, 24, 48], "policy": ["G0", "G1"]}, fixed={}),
 }
 
 
